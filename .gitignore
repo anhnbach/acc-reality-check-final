@@ -7,5 +7,8 @@ venv/
 .DS_Store
 
 # ESPN raw JSON can be rebuilt from the API, so it stays out of git.
-# Torvik snapshots in raw/torvik/ ARE committed: past days cannot be re-downloaded.
 raw/espn/**/*.json
+
+# Torvik: commit raw/torvik/*.csv (your daily snapshots) and the archive .zip
+# (it changes nightly, so the copy you used is the record). The unzipped CSV is a duplicate.
+raw/torvik_archive/*.csv
