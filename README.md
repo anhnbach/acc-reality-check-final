@@ -3,8 +3,8 @@
 DS2002 Fall 2026 capstone. Which ACC men's basketball teams are as good as their records?
 
 ## Team
-- Anh — TODO role
-- TODO partner — TODO role
+- Anh — data pipeline, analysis, and charts
+- Andrew - API routes, python anywhere, and reflections
 
 ## Sources and pull dates
 - Torvik ratings: https://barttorvik.com/2027_team_results.csv — snapshots saved on: TODO (see `raw/torvik/`)
@@ -26,7 +26,7 @@ DS2002 Fall 2026 capstone. Which ACC men's basketball teams are as good as their
 | player_games | player per game |
 
 ## Live API
-TODO: https://USERNAME.pythonanywhere.com
+https://hyunderscore.pythonanywhere.com/docs
 
 | Route | Returns |
 |---|---|
@@ -38,6 +38,3 @@ TODO: https://USERNAME.pythonanywhere.com
 
 ## Presentation
 TODO: video link (test in a private window)
-
-## Reflection
-TODO: in section 7 of `acc_reality_check.ipynb`, or here.
