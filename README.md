@@ -72,7 +72,7 @@ All six questions are answered using SQL in Section 4 of the notebook.
 5. Leading scorers and their share of team points
 6. Whether the higher-rated team wins
 
-The notebook includes three charts based on SQL results, a decision log in Section 5, and code for a fourth chart based on JSON returned by our published API in Section 6.
+The notebook includes four visualizations, three generated directly from SQL query results and one generated from JSON returned by our published FastAPI application. Section 5 contains a decision log documenting our cleaning and transformation decisions, including the number of rows affected by each decision.
 
 ## Live API
 
@@ -89,7 +89,12 @@ We built the API using FastAPI. It reads directly from `acc.db` and does not mak
 | `/matchup?a=Virginia&b=Duke` | Both teams' current ratings, the favorite by Barthag, and the difference between their efficiency margins. |
 | `/leaders?stat=points` | ACC players ranked by points, rebounds, assists, steals, or blocks per game. Returns 400 for an unsupported statistic. |
 
-We test all five routes and the required error responses in Section 6. Chart 4 uses JSON from `/teams`, and we compare the API results with our local SQL results to make sure the published data is current. The December 15 run passed the route status checks but detected that the deployed database was older than the local database. We still need to upload the latest database and rerun Section 6.
+We tested all five API routes and verified the expected 404 and 400 error responses in Section 6 of our notebook.
+
+We compared records, winning percentages, efficiency margins, rankings, and average opponent Barthag values for all 18 ACC teams against our local SQL  results. We also verified that the API returned the correct game IDs for the latest game date and the newest ratings snapshot. All checks passed. 
+The API assigns a Record ahead of rating or Rating ahead of record label when the two rankings differ by at least five positions. Teams with smaller differences receive the Similar ranks label.
+
+Chart 4 uses JSON returned directly by the published /teams endpoint.
 
 To test the API locally, run the following command from the repository root with the virtual environment active:
 
@@ -105,4 +110,4 @@ Our answers to all five reflection questions are in Section 7 of [acc_reality_ch
 
 ## Presentation
 
-Video link: to be added before the final submission. The recording will be no longer than eight minutes, with both team members presenting.
+https://drive.google.com/file/d/162tJd_ybNVk2lFBzYP15PSRbmivUVJXZ/view?usp=drive_link
