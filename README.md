@@ -11,16 +11,16 @@ DS2002 Fall 2026 capstone. Our goal is to find out which ACC men's basketball te
 
 Data as of December 15, 2026:
 
-| Source | Pull dates and coverage |
-|---|---|
-| [Torvik team ratings CSV](https://barttorvik.com/2027_team_results.csv) | Live snapshots saved on December 13, 14, and 15, 2026. |
-| [Torvik daily ratings archive](https://barttorvik.com/timemachine/bundles/2027_team_results_daily.zip) | Downloaded December 13, 2026. We use archived snapshots dated November 18 through December 12 after adjusting their dates. |
-| [ESPN scoreboard](https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=20261214&limit=200) | First pulled December 13, 2026. The December 15 notebook run covers November 1 through December 14, with one request per date. |
-| [ESPN game summaries](https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920307) | First pulled December 13, 2026, with new summaries added as games finish. One summary per finished game. |
+| Source | When we collected it | What we used |
+|---|---|---|
+| [Torvik ratings](https://barttorvik.com/2027_team_results.csv) | December 13, 14, 15 and 18, 2026 | Four team-collected snapshots with 365 Division I teams each. We did not save live files on December 16 or 17. |
+| [Torvik daily archive](https://barttorvik.com/timemachine/bundles/2027_team_results_daily.zip) | December 13, 2026 | 25 historical snapshots with effective dates from November 18 through December 12. |
+| [ESPN scoreboards](https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=20261217&limit=200) | First pull December 13. We added scoreboards for December 15–17 on December 18. | One scoreboard per day from November 1 through December 17, 2026, covering 47 dates. |
+| [ESPN game summaries](https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909691) | First pull December 13. We reused 205 summaries from December 15 and added 10 on December 18. | One box score for each of 215 finished games. |
 
-We save our live Torvik snapshots in `raw/torvik/` and the historical archive in `raw/torvik_archive/`. We started collecting our own snapshots on December 13, so earlier ratings come from the historical archive. We label the two sources separately and shift the archived dates forward by one day because the archived ratings appear to include games played on their original dates. This reduces the risk of using ratings that already include the result of a game being predicted. Q6 reports results with the archive included and with only the snapshots we saved ourselves. The archive is a historical estimate rather than a replacement for collecting daily snapshots.
+We kept the four live CSVs in `raw/torvik/` and the original archive in `raw/torvik_archive/`. We store the two sources separately using the `source` column in `ratings`. An archived record appears to include games played on the printed date. We moved its effective date forward by one day and only used ratings dated strictly before each game in Q6.
 
-ESPN responses are saved in `raw/espn/` and reused on later runs. These JSON files are not committed because the notebook can download them again.
+We began saving our own snapshots on December 13. The higher-Barthag team won **9 of 11** eligible games (81.8%) using those snapshots. With archived ratings included, the favorite won **98 of 127** games (77.2%). The larger sample includes the 11 live-only games. We cannot verify the original publication time of the archived ratings.
 
 ## How to run
 
@@ -50,16 +50,14 @@ ESPN responses are saved in `raw/espn/` and reused on later runs. These JSON fil
 
 ## Database tables
 
-The database is stored in [acc.db](acc.db). Each table has a primary key, and we use `INSERT OR REPLACE` so the pipeline can be run again without creating duplicate rows.
-
-| Table | One row per | Rows as of December 15 |
+| Table | One row per | Rows on December 18 |
 |---|---|---:|
-| `teams` | Team, including ESPN and Torvik names and ACC membership | 167 |
-| `team_crosswalk` | Source and team name | 333 |
-| `ratings` | Team per snapshot date | 10,220 |
-| `games` | Finished game | 205 |
-| `team_games` | Team per game, including scores, margin, box score totals, and possessions | 410 |
-| `player_games` | Player per game, including minutes and individual statistics | 4,463 |
+| `teams` | Team appearing in a game, identified by ESPN ID | 171 |
+| `team_crosswalk` | Source and team spelling | 341 |
+| `ratings` | Team and effective snapshot date | 10,585 |
+| `games` | Finished game | 215 |
+| `team_games` | Team in a game, with scores, site and estimated possessions | 430 |
+| `player_games` | Player who appeared in a game | 4,665 |
 
 ## Analysis
 
@@ -81,32 +79,15 @@ The notebook includes four visualizations, three generated directly from SQL que
 
 We built the API using FastAPI. It reads directly from `acc.db` and does not make additional requests to ESPN or Torvik. The source code and package requirements are in the [api/](api/) folder.
 
-| Route | Returns |
+| Example request | Result |
 |---|---|
-| `/teams` | All 18 ACC teams with records, efficiency margins, average opponent Barthag, and labels. |
-| `/teams/{team}` | One team's summary and last five games, including opponents and margins. Returns 404 for an unknown team. |
-| `/games?date=YYYY-MM-DD` | All games in the database on that Eastern date, with both teams and scores. |
-| `/matchup?a=Virginia&b=Duke` | Both teams' current ratings, the favorite by Barthag, and the difference between their efficiency margins. |
-| `/leaders?stat=points` | ACC players ranked by points, rebounds, assists, steals, or blocks per game. Returns 400 for an unsupported statistic. |
+| [`/teams`](https://hyunderscore.pythonanywhere.com/teams) | All 18 ACC teams with records, adjusted margins, average opponent Barthag and rank labels. |
+| [`/teams/Pittsburgh`](https://hyunderscore.pythonanywhere.com/teams/Pittsburgh) | One team’s summary and last five games with opponents and margins. An unknown team returns 404. |
+| [`/games?date=2026-12-17`](https://hyunderscore.pythonanywhere.com/games?date=2026-12-17) | All games on that Eastern date with both teams and scores. |
+| [`/matchup?a=Virginia&b=Duke`](https://hyunderscore.pythonanywhere.com/matchup?a=Virginia&b=Duke) | Both teams’ latest ratings, the higher-Barthag favorite and the absolute gap in unrounded efficiency margins. |
+| [`/leaders?stat=points`](https://hyunderscore.pythonanywhere.com/leaders?stat=points) | ACC players ranked by points, rebounds, assists, steals or blocks per game. An unsupported stat returns 400. |
 
-We tested all five API routes and verified the expected 404 and 400 error responses in Section 6 of our notebook.
-
-We compared records, winning percentages, efficiency margins, rankings, and average opponent Barthag values for all 18 ACC teams against our local SQL  results. We also verified that the API returned the correct game IDs for the latest game date and the newest ratings snapshot. All checks passed. 
-The API assigns a Record ahead of rating or Rating ahead of record label when the two rankings differ by at least five positions. Teams with smaller differences receive the Similar ranks label.
-
-Chart 4 uses JSON returned directly by the published /teams endpoint.
-
-To test the API locally, run the following command from the repository root with the virtual environment active:
-
-```bash
-python -m uvicorn api.main:app --reload --port 8000
-```
-
-Open http://127.0.0.1:8000/docs to test the routes.
-
-## Reflection
-
-Our answers to all five reflection questions are in Section 7 of [acc_reality_check.ipynb](acc_reality_check.ipynb).
+The [API code and deployment requirements](api/) are in the repository. To test locally, run `python -m uvicorn api.main:app --reload --port 8000` from the root and open [the local documentation](http://127.0.0.1:8000/docs). The local app reads the root database when there is no copy next to `main.py`.
 
 ## Presentation
 

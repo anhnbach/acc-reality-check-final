@@ -12,3 +12,9 @@ raw/espn/**/*.json
 # Torvik: commit raw/torvik/*.csv (your daily snapshots) and the archive .zip
 # (it changes nightly, so the copy you used is the record). The unzipped CSV is a duplicate.
 raw/torvik_archive/*.csv
+
+# Temporary deployment databases
+acc-next.db
+acc-backup*.db
+
+acc-next.db

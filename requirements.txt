@@ -1,7 +1,8 @@
-pandas
+pandas>=2.2,<3
 requests
-matplotlib
+matplotlib>=3.6
 ipykernel
+tzdata
 fastapi
 uvicorn
 httpx
